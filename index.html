@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INTEP PRODUCTION - Booking System</title>
+    <style>
+        :root { --primary: #ff4444; --bg: #121212; --card: #1e1e1e; --text: #e0e0e0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 20px; line-height: 1.6; }
+        .container { max-width: 500px; margin: auto; background: var(--card); padding: 25px; border-radius: 15px; border: 1px solid #333; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        h1 { color: var(--primary); margin-bottom: 5px; text-transform: uppercase; text-align: center; }
+        .subtitle { font-size: 0.85em; color: #888; text-align: center; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 15px; }
+        label { display: block; margin-top: 15px; font-weight: bold; font-size: 0.9em; color: var(--primary); }
+        input, select, textarea { width: 100%; padding: 12px; margin-top: 5px; border-radius: 8px; border: 1px solid #444; background: #2a2a2a; color: white; box-sizing: border-box; font-size: 14px; }
+        .btn { width: 100%; padding: 15px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; transition: 0.3s; margin-top: 20px; display: block; text-decoration: none; text-align: center; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-wa { background: #25D366; color: white; }
+        .result-box { background: #2d2d2d; padding: 15px; border-left: 4px solid var(--primary); margin-top: 20px; border-radius: 5px; font-size: 0.95em; }
+        small { color: #888; font-style: italic; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>INTEP PRODUCTION</h1>
+    <div class="subtitle">
+        Live Streaming Specialist Sejak 2018<br>
+        Bayemrejo, Kalikeso, Trucuk
+    </div>
+
+    <div id="bookingForm">
+        <label>Nama Acara / Tuan Rumah:</label>
+        <input type="text" id="namaAcara" placeholder="Contoh: Ngunduh Mantu Budi & Ani">
+
+        <label>Tanggal Acara:</label>
+        <input type="date" id="tanggal">
+
+        <label>Pilih Sesi Jam:</label>
+        <select id="sesi">
+            <option value="Pagi (09:00 - 13:00)">Sesi Pagi (09:00 - 13:00)</option>
+            <option value="Siang (13:00 - 17:00)">Sesi Siang (13:00 - 17:00)</option>
+            <option value="Malam (20:00 - 24:00)">Sesi Malam (20:00 - 24:00)</option>
+        </select>
+
+        <label>Pilih Paket Video:</label>
+        <select id="paket">
+            <option value="1400000">Paket SD - Rp 1.400.000</option>
+            <option value="1800000">Paket HD - Rp 1.800.000</option>
+            <option value="2000000">Paket FHD - Rp 2.000.000</option>
+            <option value="3000000">Paket FHD + Minijib - Rp 3.000.000</option>
+        </select>
+
+        <label>Jarak Lokasi (km) dari Bayemrejo:</label>
+        <input type="number" id="jarak" placeholder="Gratis hingga 15km" min="0">
+        <small>*Kelebihan jarak dikenakan Rp 10.000/km</small>
+
+        <label>Link Lokasi (Google Maps / Sharelock):</label>
+        <input type="text" id="sharelock" placeholder="Tempel link Google Maps di sini">
+
+        <button onclick="hitungDanFormat()" class="btn btn-primary">Cek Total & Siapkan Pesanan</button>
+    </div>
+
+    <div id="hasilSection" style="display:none;">
+        <div id="hasil" class="result-box"></div>
+        <p style="font-size: 0.8em; text-align: center; margin-top: 10px;">Klik tombol di bawah untuk mengirim data ke WhatsApp INTEP PRODUCTION</p>
+        <a id="waLink" href="#" class="btn btn-wa" target="_blank">Kirim Data Booking via WhatsApp</a>
+        <button onclick="document.getElementById('hasilSection').style.display='none'" style="background:none; border:none; color:#888; width:100%; cursor:pointer; margin-top:10px;">← Edit Data</button>
+    </div>
+</div>
+
+<script>
+    function hitungDanFormat() {
+        // Ambil Data
+        const nama = document.getElementById('namaAcara').value;
+        const tanggal = document.getElementById('tanggal').value;
+        const sesi = document.getElementById('sesi').value;
+        const hargaPaket = parseInt(document.getElementById('paket').value);
+        const paketNama = document.getElementById('paket').options[document.getElementById('paket').selectedIndex].text.split(' - ')[0];
+        const jarak = parseInt(document.getElementById('jarak').value) || 0;
+        const sharelock = document.getElementById('sharelock').value || "Tidak disertakan";
+
+        if (!nama || !tanggal) {
+            alert("Mohon isi Nama Acara dan Tanggal terlebih dahulu.");
+            return;
+        }
+
+        // Hitung Transport
+        let biayaTransport = 0;
+        if (jarak > 15) {
+            biayaTransport = (jarak - 15) * 10000;
+        }
+        const total = hargaPaket + biayaTransport;
+
+        // Tampilkan Ringkasan
+        const hasilDiv = document.getElementById('hasil');
+        document.getElementById('hasilSection').style.display = 'block';
+        
+        hasilDiv.innerHTML = `
+            <strong>RINGKASAN BOOKING:</strong><br>
+            📅 Tgl: ${tanggal}<br>
+            ⏰ Sesi: ${sesi}<br>
+            🎥 Paket: ${paketNama}<br>
+            📍 Jarak: ${jarak} km<br>
+            💰 Transport: Rp ${biayaTransport.toLocaleString()}<br>
+            <hr style="border:0.5px solid #444">
+            <span style="font-size: 1.2em; color: #00ff00;">TOTAL: Rp ${total.toLocaleString()}</span>
+        `;
+
+        // Format Pesan WhatsApp
+        const pesanWA = 
+`*FORM BOOKING INTEP PRODUCTION*
+---------------------------------------
+*Nama Acara:* ${nama}
+*Tanggal:* ${tanggal}
+*Sesi:* ${sesi}
+*Paket:* ${paketNama}
+*Jarak:* ${jarak} km
+*Link Lokasi:* ${sharelock}
+---------------------------------------
+*Estimasi Total:* Rp ${total.toLocaleString()}
+---------------------------------------
+Mohon dicek apakah slot tersedia, terima kasih.`;
+
+        document.getElementById('waLink').href = `https://wa.me/6281391122228?text=${encodeURIComponent(pesanWA)}`;
+        
+        // Scroll ke hasil
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+</script>
+
+</body>
+</html>
